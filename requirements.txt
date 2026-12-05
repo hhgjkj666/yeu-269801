@@ -1,0 +1,13 @@
+# 平台本体只需要 Django
+Django>=5.2,<7.0
+
+# Vercel / Neon 等平台给的是 Postgres 连接串，需要这个驱动
+# 本地用 SQLite 时它装了也不影响
+psycopg[binary]>=3.2
+
+# 可选：想让后台能自动压缩/校验上传的图片（封面、截图）时安装
+# Pillow>=10.0
+
+# 内网部署时二选一（Vercel 用不到，平台自带 HTTP 层）：
+# gunicorn>=22.0        # Linux
+# waitress>=3.0         # Windows

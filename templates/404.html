@@ -1,0 +1,15 @@
+{% extends "games/base.html" %}
+
+{% block title %}页面走丢了 · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="shell empty empty--page">
+  <div class="empty__art" aria-hidden="true">🕹️</div>
+  <h1>404 · 这一页不存在</h1>
+  <p>可能游戏已经下架，或者链接输错了。</p>
+  <div class="empty__actions">
+    <a class="btn btn--primary" href="{% url 'games:index' %}">回到游戏库</a>
+    <a class="btn btn--ghost" href="{% url 'games:random' %}">随便玩一个</a>
+  </div>
+</section>
+{% endblock %}

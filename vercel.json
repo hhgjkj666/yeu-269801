@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
+  "functions": {
+    "config/wsgi.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{games/**,games_src/**,games_exe/**,docs/**,assets/**,scripts/**,media/**,**/*.md,**/__pycache__/**,**/*.pyc}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/media/:path*",
+      "destination": "/static/media/:path*"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{% extends "games/base.html" %}
+
+{% block title %}上架说明 · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}怎么把一款 Pygame 游戏上架到这个平台：打包 exe、上传封面、填写介绍。{% endblock %}
+
+{% block content %}
+<section class="doc shell">
+  <nav class="crumb"><a href="{% url 'games:index' %}">游戏库</a><span aria-hidden="true">/</span><span class="crumb__current">上架说明</span></nav>
+
+  <h1>把一款游戏上架到游戏馆</h1>
+  <p class="lede">整个流程只有三步：<strong>打包 → 上传 → 填介绍</strong>。不需要写任何网页代码。</p>
+
+  <ol class="steps">
+    <li>
+      <h2>1. 用 PyInstaller 把游戏打包成 exe</h2>
+      <p>在游戏源码目录里执行（Windows）：</p>
+      <pre><code>pip install pyinstaller
+pyinstaller -F -w -n 我的游戏 main.py</code></pre>
+      <p>生成的文件在 <code>dist/我的游戏.exe</code>。<code>-w</code> 表示不弹出黑色命令行窗口，<code>-F</code> 表示打包成单个文件。</p>
+      <p class="hint">如果游戏用到图片、音效，建议改成 <code>--add-data "assets;assets"</code>，并在代码里用
+        <code>sys._MEIPASS</code> 定位资源目录（仓库里的示例游戏已经处理好）。</p>
+    </li>
+    <li>
+      <h2>2. 登录后台，添加一条游戏</h2>
+      <p>访问 <a href="{% url 'admin:index' %}">/admin/</a>，用老师账号登录，在「游戏 → 添加」里填写名称、分类、简介，
+        上传封面（16:9 最好）和刚才的 exe。文件超过 20MB 时，建议传到网盘，把链接填到「外部下载链接」。</p>
+    </li>
+    <li>
+      <h2>3. 保存，前台立刻可见</h2>
+      <p>勾选「已发布」并保存，首页马上就会出现这款游戏。想放到首页大图推荐位，勾选「首页推荐」即可。</p>
+    </li>
+  </ol>
+
+  <h2>想做成「网页点开就玩」？</h2>
+  <p>用 <a href="https://pygame-web.github.io/" target="_blank" rel="noopener">pygbag</a> 可以把 Pygame 打包成 WebAssembly，
+     在浏览器里直接运行。需要注意：</p>
+  <ul class="doc-list">
+    <li>代码要改成 <code>pygame-ce</code>，并把主循环写成 <code>async</code> 形式（示例游戏 <code>games_src/snake</code> 已经这样写）；</li>
+    <li>执行 <code>pygbag --build main.py</code>，产物在 <code>build/web</code>，把它放到静态服务器后，把 <code>index.html</code> 的地址填到后台的「网页试玩地址」；</li>
+    <li>性能不如原生 exe，动作类游戏建议仍以 exe 为主，网页版作为「先试试」的入口。</li>
+  </ul>
+
+  <h2>想同时提供「下载源码」？</h2>
+  <p>后台里有一栏「源码（可选）」，把游戏文件夹（<code>.py</code> 加 <code>assets/</code> 素材）压成 zip 传上去，
+     前台详情页就会多一个「下载源码」按钮。下载时平台会现场重新打包，自动加上：</p>
+  <ul class="doc-list">
+    <li><code>启动.bat</code>：双击运行，里面已经写好 <code>python main.py</code> 之类的启动命令，目录也切好了；</li>
+    <li><code>运行说明.txt</code>：中文说明书，含没装 Python、缺 pygame 时怎么办。</li>
+  </ul>
+  <p class="hint">为什么不能网页里点一下就启动？浏览器不允许网页调用本机程序，否则任何网站都能在你电脑上跑代码。
+     「下载 zip → 双击 bat」是既安全又简单的做法。</p>
+
+  <h2>常见问题</h2>
+  <dl class="faq">
+    <dt>下载按钮点不动？</dt>
+    <dd>说明这条记录既没有上传文件、也没有填外部下载链接。到后台补一个即可。</dd>
+    <dt>Windows 提示「已保护你的电脑」？</dt>
+    <dd>这是没有代码签名的正常现象：点「更多信息 → 仍要运行」。学校内网分发可以忽略。</dd>
+    <dt>想换封面但不想重新上传？</dt>
+    <dd>后台里直接替换「封面图」字段并保存，旧文件会留在 media 目录，可以手动清理。</dd>
+    <dt>数据要备份怎么办？</dt>
+    <dd>备份三样东西：<code>db.sqlite3</code>、<code>media/</code> 目录、<code>.env</code> 里的密钥配置。</dd>
+  </dl>
+
+  <h2>让同学自己交作品</h2>
+  <p>首页右上角有「＋ 提交游戏」（<code>/submit/</code>），同学不用登录就能填表上传压缩包。
+     提交后进入「待审核」，你在后台点通过，压缩包会自动复制到 <code>games\_压缩包\</code>，
+     并生成一条草稿游戏——接着按上面的步骤打包、填封面、发布即可。</p>
+  <p class="hint">投稿只接受 <code>.zip</code> / <code>.7z</code> / <code>.rar</code>，单个 100MB 以内；
+     每小时同一 IP 最多提交 3 次，防止有人刷屏。</p>
+
+  <a class="btn btn--primary" href="{% url 'admin:games_game_add' %}">现在去添加一款游戏</a>
+  <a class="btn btn--quiet" href="{% url 'games:submit' %}">看看投稿页长什么样</a>
+</section>
+{% endblock %}

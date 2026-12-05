@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-web/
+.venv-build/
+venv/
+env/
+pip-unpack-*/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+/logs/
+/test-media/
+public/static/          # collectstatic 生成，Vercel build 时自己会跑
+
+# 本地配置与密钥
+.env
+.env.local
+.env*.local
+
+# 本地数据库备份
+.backup/
+
+# 打包产物与构建缓存
+build/
+dist/
+*.spec
+__pygbag__/
+.build/
+.build-web/
+.build-exe/
+games_src/*/build/
+
+# 无头浏览器（截图验证）的 profile，纯缓存
+.tmp-cdp/
+.tmp-run/
+.screenshots/
+.shots/
+
+# 学生投稿压缩包与 exe：体积大，不进版本库（各目录的说明文件保留）
+games/_压缩包/*
+!games/_压缩包/README.md
+games/_待审核/*
+!games/_待审核/README.md
+games/_问题件/*
+!games/_问题件/README.md
+games/_已上架/*
+!games/_已上架/README.md
+games_exe/*
+!games_exe/README.md
+
+# 学生提交的 exe 安装包：几十 MB 的二进制，源码版已经在仓库里了
+*.exe
+*.msi
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 注意：media/ 必须进版本库。
+# Vercel 是从 Git 拉代码构建的，网页版游戏包（.apk）和封面不在仓库里
+# 就传不上去。所以这里不再忽略 media/ —— 只忽略系统垃圾文件。
+media/**/.DS_Store
+media/**/Thumbs.db

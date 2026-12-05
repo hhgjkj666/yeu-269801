@@ -1,0 +1,41 @@
+Windows 10 展示：先看这里
+===============================
+
+项目：荧渊灯尾 / Lumen Drift
+环境：Windows 10 + VS Code + conda
+依赖：Python 3.12 + pygame 2.6.1
+
+最快路径
+--------
+1. 将 U 盘插上 Windows 10 电脑，打开 VS Code。
+2. File -> Open Folder，选择本文件夹（例如 E:\python_homework11）。
+3. 如果电脑还没有环境，在 Anaconda Prompt 中运行：
+     cd /d E:\python_homework11
+     setup_windows_conda.bat
+4. 在 VS Code 中按 Ctrl+Shift+P，选择 Python: Select Interpreter，
+   选择 lumen-drift 环境。
+5. 打开 main.py，按 F5，选择 Lumen Drift (conda)。
+   或者直接在已激活环境的终端运行：
+     conda activate lumen-drift
+     python main.py
+
+演示入口
+--------
+标题页点击“单人下潜”或按 Enter：单人 90 秒
+标题页点击“双人潮汐”或按 2：双人同屏 60 秒
+标题页点击“第11课原版”或按 T：原教程鼠标操控
+F11 全屏，M 静音，P 暂停。
+
+演示前检查
+----------
+- 本文件夹里的 save_data.json 是打包时的单人进度；想从零演示就先删除它。
+- 提前在有网络的电脑上建好 lumen-drift 环境，教室里不需要联网。
+- 先完整跑一遍并点开双人模式，确认 U 盘可写（要写 save_data.json）。
+- 投影仪建议全屏；窗口会等比缩放，不会拉伸。
+
+详细步骤、按键、课堂流程和排错：
+  WINDOWS_DEMO.md
+完整玩法：
+  GAMEPLAY.md
+技术说明：
+  README.md

@@ -1,0 +1,33 @@
+{% load game_tags %}<a class="card" href="{{ game.get_absolute_url }}" style="--accent:{{ game.accent }}">
+  <div class="card__cover">
+    {% if game.cover %}
+      <img src="{{ game.cover.url }}" alt="{{ game.title }} 封面" loading="lazy" decoding="async">
+    {% else %}
+      <span class="card__initial">{{ game.initial }}</span>
+    {% endif %}
+    {% if game.category %}
+      <span class="card__cat">{{ game.category.icon|default:"🎮" }} {{ game.category.name }}</span>
+    {% endif %}
+    {% if game.web_url %}<span class="card__flag">网页可玩</span>{% endif %}
+    <span class="card__play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+    </span>
+  </div>
+  <div class="card__body">
+    <h3 class="card__title">{{ game.title }}</h3>
+    <p class="card__author" title="作者">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 1.6c-3.6 0-6.5 2-6.5 4.4v1h13v-1c0-2.4-2.9-4.4-6.5-4.4Z" fill="currentColor"/>
+      </svg>
+      {% if game.student_id %}<span class="card__author-id">{{ game.student_id }}</span>{% endif %}
+      <span class="card__author-name">{{ game.developer }}</span>
+    </p>
+    <p class="card__desc">{{ game.summary|default:"暂无简介" }}</p>
+    <div class="card__meta">
+      <span title="点赞数" class="{% if game.pk in liked_ids %}is-liked{% endif %}">♥ {{ game.likes|compact_number }}</span>
+      <span title="游玩次数">▶ {{ game.plays|compact_number }}</span>
+      <span title="下载次数">⬇ {{ game.downloads|compact_number }}</span>
+      <span class="card__version">{{ game.version }}</span>
+    </div>
+  </div>
+</a>

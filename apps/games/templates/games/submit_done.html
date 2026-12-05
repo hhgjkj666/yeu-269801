@@ -1,0 +1,27 @@
+{% extends "games/base.html" %}
+
+{% block title %}提交成功 · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="shell submit-done">
+  <div class="submit-done__card">
+    <div class="submit-done__mark" aria-hidden="true">✓</div>
+    <h1>提交成功，等老师审核</h1>
+    <p class="lede">
+      《{{ submission.title }}》已经收到。审核通过后它会出现在游戏库里，
+      如果被打回，老师会在备注里说明原因。
+    </p>
+
+    <dl class="submit-done__meta">
+      <div><dt>编号</dt><dd>#{{ submission.pk }}</dd></div>
+      <div><dt>提交时间</dt><dd>{{ submission.created_at|date:"Y-m-d H:i" }}</dd></div>
+      <div><dt>当前状态</dt><dd><span class="badge badge--{{ submission.status }}">{{ submission.status_label }}</span></dd></div>
+    </dl>
+
+    <div class="submit-done__actions">
+      <a class="btn btn--primary btn--lg" href="{% url 'games:index' %}">去游戏库看看</a>
+      <a class="btn btn--quiet btn--lg" href="{% url 'games:submit' %}">再提交一个</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

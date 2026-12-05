@@ -1,0 +1,13 @@
+Third-party notices
+===================
+
+pygame 2.6.1
+------------
+Copyright (c) 2000-2024 pygame contributors.
+Licensed under the GNU Lesser General Public License (LGPL).
+Project: https://www.pygame.org
+Source:  https://github.com/pygame/pygame
+License: https://www.gnu.org/licenses/lgpl-3.0.html
+
+The bundled copy in `.deps/` is the official Windows CPython 3.13 wheel from PyPI,
+included only so the game can run without a separate installation.

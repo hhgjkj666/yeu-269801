@@ -1,0 +1,14 @@
+{% extends "games/base.html" %}
+
+{% block title %}服务器开小差了 · {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="shell empty empty--page">
+  <div class="empty__art" aria-hidden="true">💥</div>
+  <h1>500 · 服务器开小差了</h1>
+  <p>已经记录下这次错误，刷新一下试试；如果一直这样，请联系老师查看服务器日志。</p>
+  <div class="empty__actions">
+    <a class="btn btn--primary" href="{% url 'games:index' %}">回到首页</a>
+  </div>
+</section>
+{% endblock %}

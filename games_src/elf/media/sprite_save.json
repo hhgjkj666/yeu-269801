@@ -1,0 +1,12 @@
+{
+  "coins": 12,
+  "owned": [
+    "skin_forest",
+    "acc_aura",
+    "acc_wings",
+    "skin_ocean"
+  ],
+  "skin": "skin_ocean",
+  "accs": [],
+  "best": 3
+}

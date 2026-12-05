@@ -1,0 +1,154 @@
+{% extends "games/base.html" %}
+{% load game_tags %}
+
+{% block title %}{% if is_filtered %}{{ page_title }} · {% endif %}{{ SITE_NAME }}{% endblock %}
+{% block og_title %}{{ SITE_NAME }} · {{ SITE_TAGLINE }}{% endblock %}
+{% block meta_description %}{{ SITE_DESCRIPTION }} 目前收录 {{ total }} 款作品。{% endblock %}
+
+{% block content %}
+{% if not is_filtered %}
+<section class="hero shell">
+  <div class="hero__copy">
+    <span class="eyebrow">
+      <span class="dot"></span>校园游戏库 · 共 {{ site_total }} 款作品
+    </span>
+    <h1>同学写的游戏，<br><span class="grad">打开就能玩</span></h1>
+    <p class="lede">
+      每款游戏都是同学用 <strong>Python + Pygame</strong> 亲手写出来的。
+      全部编译成 <strong>WebAssembly</strong>，点开就在浏览器里跑，不用装东西；老师可以在后台随时上架新作品。
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#games">
+        浏览全部游戏
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a class="btn btn--ghost" href="{% url 'games:random' %}">🎲 随便玩一个</a>
+    </div>
+    <dl class="hero__stats">
+      <div><dt>57</dt><dd>位同学</dd></div>
+      <div><dt>{{ site_total }}</dt><dd>在架游戏</dd></div>
+      <div><dt>{{ total_likes }}</dt><dd>个赞</dd></div>
+      <div><dt>100%</dt><dd>Python 编写</dd></div>
+    </dl>
+  </div>
+
+  {% if featured %}
+    <a class="feature" href="{{ featured.get_absolute_url }}" style="--accent:{{ featured.accent }}">
+      <div class="feature__media">
+        {% if featured.cover %}
+          <img src="{{ featured.cover.url }}" alt="{{ featured.title }} 封面" loading="eager">
+        {% else %}
+          <span class="feature__initial">{{ featured.initial }}</span>
+        {% endif %}
+        <span class="feature__tag">★ 本周推荐</span>
+      </div>
+      <div class="feature__body">
+        <h2>{{ featured.title }}</h2>
+        <p>{{ featured.summary|default:"点击查看这款游戏的详细介绍" }}</p>
+        <div class="feature__meta">
+          <span>{{ featured.category.icon|default:"🎮" }} {{ featured.category.name|default:"未分类" }}</span>
+          <span>{{ featured.developer }}</span>
+          <span>▶ {{ featured.plays|compact_number }}</span>
+          <span>♥ {{ featured.likes|compact_number }}</span>
+        </div>
+      </div>
+    </a>
+  {% else %}
+    <div class="feature feature--empty">
+      <div class="feature__body">
+        <span class="feature__tag feature__tag--static">第一天</span>
+        <h2>游戏库还是空的</h2>
+        <p>同学可以自己上传作品，老师审核通过后就会出现在这里。第一个作品，从现在开始。</p>
+        <div class="feature__meta">
+          <a class="btn btn--primary" href="{% url 'games:submit' %}">提交第一个游戏</a>
+          <a class="btn btn--quiet" href="{% url 'games:admin_help' %}">看看上架说明</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="filters shell {% if is_filtered %}filters--compact{% endif %}" aria-label="分类筛选">
+  <a class="chip {% if not active_category %}is-active{% endif %}" href="{% url 'games:index' %}{% if keyword %}?q={{ keyword|urlencode }}{% endif %}">
+    全部 <span>{{ site_total }}</span>
+  </a>
+  {% for c in categories %}
+    <a class="chip {% if active_category.id == c.id %}is-active{% endif %}"
+       href="{% url 'games:index' %}?category={{ c.slug }}{% if keyword %}&q={{ keyword|urlencode }}{% endif %}">
+      {{ c.icon|default:"🎮" }} {{ c.name }} <span>{{ c.game_count }}</span>
+    </a>
+  {% endfor %}
+</section>
+
+<section class="games shell" id="games">
+  <div class="toolbar">
+    <div class="toolbar__title">
+      <h2>{{ page_title }}</h2>
+      <span class="muted">共 {{ total }} 款{% if keyword %} · 关键词「{{ keyword }}」{% endif %}</span>
+    </div>
+    <div class="toolbar__controls">
+      <label class="select">
+        <span>排序</span>
+        <select id="sortSelect" aria-label="排序方式">
+          {% for value, label in sort_options %}
+            <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if is_filtered %}
+        <a class="btn btn--quiet" href="{% url 'games:index' %}">清除筛选</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if games %}
+    <div class="grid">
+      {% for game in games %}
+        {% include "games/_card.html" with game=game %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="分页">
+        {% if page_obj.has_previous %}
+          <a class="page-btn" href="{% querystring page=page_obj.previous_page_number %}#games" rel="prev">上一页</a>
+        {% else %}
+          <span class="page-btn is-disabled">上一页</span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if num == page_obj.number %}
+            <span class="page-btn is-current" aria-current="page">{{ num }}</span>
+          {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+            <a class="page-btn" href="{% querystring page=num %}#games">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a class="page-btn" href="{% querystring page=page_obj.next_page_number %}#games" rel="next">下一页</a>
+        {% else %}
+          <span class="page-btn is-disabled">下一页</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <div class="empty__art" aria-hidden="true">🕹️</div>
+      <h3>这里还空着</h3>
+      {% if is_filtered %}
+        <p>没有找到匹配的游戏，换个关键词或分类试试。</p>
+        <a class="btn btn--primary" href="{% url 'games:index' %}">查看全部游戏</a>
+      {% else %}
+        <p>还没有上架任何游戏。同学可以直接提交作品，老师在后台审核通过后就会出现在这里。</p>
+        <div class="empty__actions">
+          <a class="btn btn--primary" href="{% url 'games:submit' %}">提交我的游戏</a>
+          <a class="btn btn--quiet" href="{% url 'admin:games_game_add' %}">老师后台上架</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b1020">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
+  {% block og_image %}{% endblock %}
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ CSS_VERSION }}">
+  <script>
+    // 在样式生效前定好主题，避免切页时闪白
+    (function () {
+      try {
+        var saved = localStorage.getItem('gamehub-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="shell site-header__inner">
+      <a class="brand" href="{% url 'games:index' %}">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <rect x="2" y="7" width="28" height="18" rx="7" stroke="currentColor" stroke-width="2"/>
+            <circle cx="11" cy="16" r="2.4" fill="currentColor"/>
+            <circle cx="21" cy="16" r="2.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>{{ SITE_NAME }}</strong>
+          <small>{{ SITE_TAGLINE }}</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="主导航">
+        <a class="nav__link {% if request.resolver_match.url_name == 'index' %}is-active{% endif %}"
+           href="{% url 'games:index' %}">游戏库</a>
+        <a class="nav__link" href="{% url 'games:random' %}">随便玩</a>
+        <a class="nav__cta {% if request.resolver_match.url_name == 'submit' %}is-active{% endif %}"
+           href="{% url 'games:submit' %}">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          提交游戏
+        </a>
+        {% if user.is_staff %}
+          <a class="nav__link" href="{% url 'admin:index' %}">后台</a>
+        {% endif %}
+      </nav>
+
+      <form class="search" action="{% url 'games:index' %}" method="get" role="search">
+        <svg class="search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/>
+          <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}"
+               placeholder="搜索游戏 / 标签 / 作者" aria-label="搜索游戏" autocomplete="off">
+        <kbd>/</kbd>
+      </form>
+
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换深浅色主题" title="切换主题">
+        <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" fill="none"/>
+          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    {# 让每一页都带上 csrftoken cookie，点赞 / 计数这类 POST 才能直接发 #}
+    <form hidden aria-hidden="true">{% csrf_token %}</form>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <div>
+        <strong>{{ SITE_NAME }}</strong>
+        <p>{{ SITE_DESCRIPTION }}</p>
+        {% if SITE_FOOTER_NOTE %}<p class="muted">{{ SITE_FOOTER_NOTE }}</p>{% endif %}
+      </div>
+      <div class="site-footer__links">
+        <a href="{% url 'games:index' %}">游戏库</a>
+        <a href="{% url 'games:submit' %}">提交游戏</a>
+        <a href="{% url 'games:admin_help' %}">上架说明</a>
+        <a href="{% url 'admin:index' %}">老师后台</a>
+        <a href="{% url 'games:healthz' %}">服务状态</a>
+      </div>
+    </div>
+    <div class="shell site-footer__bottom">
+      <span>© {% now "Y" %} {{ SITE_NAME }}</span>
+      <span>Powered by Django · 游戏用 Python + Pygame 编写</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}?v={{ JS_VERSION }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
