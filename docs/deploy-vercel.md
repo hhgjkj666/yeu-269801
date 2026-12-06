@@ -41,6 +41,11 @@ git push --force origin main
 - `rewrites` —— `/media/*` 重写到 `/static/media/*`，因为 collectstatic 会把 `media/`
   一起收进 `public/static/`（这是让 137MB 游戏包走 CDN 而不是函数的关键）
 
+本地已经实跑过一次 `manage.py collectstatic` 验证这条路能走通：`public/static/`
+共 393 个文件 / 139MB，其中 `public/static/media/web/*.apk` 61 个（对应站上 61 款
+网页版），`public/static/media/covers/` 封面齐全。`public/` 已加进 `.gitignore`，
+构建时由 Vercel 现生成，不用提交。
+
 ## 三、挂数据库（必须做）
 
 Vercel 的函数文件系统是只读的，SQLite 只能读不能写。不接数据库的话，点赞、游玩计数、
@@ -105,6 +110,7 @@ git push
 | 后台上传封面报错 | 文件系统只读 | 本地传完再 push |
 | 点赞数据偶尔计数延迟 | serverless 多实例 | 计数是数据库自增，最终一致 |
 | 部署日志 `Function size` 报警 | `excludeFiles` 没命中 | 检查 `vercel.json` 里的路径大小写 |
+| 用 `vercel` 命令上传时报 `exceeds 100MB` / `15000 files` | CLI 上传源文件有硬限制（Hobby 100MB、15000 个文件），而我们仓库 460MB | **不要用 CLI 上传**，一律走 Git 导入（Vercel 自己 clone，不受这条限制） |
 
 ## 备选：不想要动态后端
 
