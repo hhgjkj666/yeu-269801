@@ -89,4 +89,5 @@ class Game:
 
 if __name__ == '__main__':
     game = Game()
-    game.run()
+    # pygbag 里 run 是协程，必须交给 asyncio.run；直接 game.run() 会丢协程 → 黑屏
+    asyncio.run(game.run())

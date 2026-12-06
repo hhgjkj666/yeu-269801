@@ -111,6 +111,30 @@ git push
 | 点赞数据偶尔计数延迟 | serverless 多实例 | 计数是数据库自增，最终一致 |
 | 部署日志 `Function size` 报警 | `excludeFiles` 没命中 | 检查 `vercel.json` 里的路径大小写 |
 | 用 `vercel` 命令上传时报 `exceeds 100MB` / `15000 files` | CLI 上传源文件有硬限制（Hobby 100MB、15000 个文件），而我们仓库 460MB | **不要用 CLI 上传**，一律走 Git 导入（Vercel 自己 clone，不受这条限制） |
+| 点「开始游戏」后一直停在 `Loading, please wait ...` | pygbag 入口页默认按域名二选一取包：非 itch 域名走 `<bundle>.tar.gz`，而该文件在瘦身时被删了（61 个 / 86MB） | 已改为统一走 `<bundle>.apk`（zip）分支，见 `scripts/patch-bundle-zip.py`；`build-web.ps1` 也会自动加这段 |
+| 某个游戏一直黑屏 | 个别作品在启动时同步加载十几 MB 的 TTF 字体，wasm 里解析很慢 | 属于作品本身的素材问题，不是部署问题；换更小的字体即可 |
+
+## 网页版游戏的包格式（重要）
+
+pygbag 生成的入口页里有一段二选一逻辑：
+
+```python
+if platform.window.location.host.find('.itch.zone')>0:   # itch：读 .apk（zip）
+    ...
+else:                                                     # 其它：读 .tar.gz
+    ...
+```
+
+本项目**只分发 `.apk`**，所以这段被统一改成恒走 apk 分支。原因是 `.tar.gz`
+有两个坑：
+
+1. 任何服务器/CDN 给它加上 `Content-Encoding: gzip`，浏览器会透明解压成裸 tar，
+   pygbag 直接 `tarfile.ReadError`（2026-11-21 就因为这个卡了整天）
+2. 它和 `.apk` 内容完全一样，双份存储白占 86MB
+
+`.apk` 不会被加 `Content-Encoding`，`zipfile` 也不挑 MIME，稳定得多。
+以后重新打包（`scripts/build-web.ps1`）会自动写入这段判断；如果手工替换了
+入口页，跑一次 `python scripts/patch-bundle-zip.py` 补齐。
 
 ## 备选：不想要动态后端
 
