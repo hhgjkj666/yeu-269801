@@ -1,0 +1,22 @@
+# 这些目录不该进 Vercel 的构建机：
+# - games/ games_src/ 只是源码归档，站点运行和构建都用不到（「下载源码」指向 GitHub）
+# - docs/ scripts/ 是文档和本地脚本
+# - 各类本地缓存、虚拟环境、日志
+games/
+games_src/
+games_exe/
+docs/
+scripts/
+.venv/
+.venv-build/
+.venv-web/
+.build/
+.build-web/
+.build-exe/
+.tmp-cdp/
+.tmp-run/
+.screenshots/
+.shots/
+*.log
+*.exe
+db.sqlite3
