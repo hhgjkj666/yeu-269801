@@ -25,8 +25,15 @@ from django.utils.text import slugify
 # 同学投稿的压缩包直接落在仓库的 games\ 下（不进 media/），
 # 方便老师用 scripts\import-games.ps1 直接解压、打包。
 SUBMISSION_DIR = Path(settings.BASE_DIR) / "games" / "_待审核"
-SUBMISSION_DIR.mkdir(parents=True, exist_ok=True)
 ARCHIVE_DIR = Path(settings.BASE_DIR) / "games" / "_压缩包"
+
+# serverless 环境（Vercel 等）里项目目录是只读的，导入期 mkdir 会抛
+# OSError [Errno 30] 直接把整个站点打成 500。那边本来就传不了投稿文件，
+# 所以建不出来就跳过——不要在 import 阶段硬失败。
+try:
+    SUBMISSION_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
 
 submission_storage = FileSystemStorage(location=SUBMISSION_DIR)
 
