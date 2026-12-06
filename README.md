@@ -382,6 +382,10 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch-web-runtime.ps1
 - Windows：waitress + 计划任务 / NSSM（老师最常问的一种）
 - 环境变量、`collectstatic`、备份与升级、安全清单
 
+**Vercel（公网托管）**：见 [docs/deploy-vercel.md](docs/deploy-vercel.md)。
+仓库控制在 460MB，游戏产物走 CDN，Python 函数包不到 10MB。
+注意 Vercel 上必须挂外部 Postgres（Storage → Neon），SQLite 在那边写不了。
+
 最少需要设置这三个环境变量：
 
 ```powershell
@@ -389,6 +393,8 @@ $env:DJANGO_SECRET_KEY = "一串随机字符"
 $env:DJANGO_DEBUG = "0"
 $env:DJANGO_ALLOWED_HOSTS = "game.example.com"
 ```
+
+Vercel 上额外需要 `DATABASE_URL`（Neon 自动注入）和 `DJANGO_CSRF_TRUSTED_ORIGINS`。
 
 ## 常见问题
 
