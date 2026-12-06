@@ -76,3 +76,5 @@ media/**/Thumbs.db
 
 # Vercel CLI 的本地关联信息（只有项目 ID，不是密钥）
 .vercel/
+
+.env*
