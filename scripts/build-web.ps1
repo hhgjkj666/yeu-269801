@@ -247,6 +247,12 @@ except Exception:
         # CDN 上本来就没有这两个文件（404），留着只会在控制台刷错误
         $html = $html -replace '\s*<script src="[^"]*browserfs\.min\.js"></script>', ''
 
+        # pygbag 默认：itch.zone 走 <bundle>.apk（zip），其它走 <bundle>.tar.gz。
+        # 仓库只保留 .apk（tar.gz 已被瘦身删掉，且 CDN 给它加 Content-Encoding: gzip
+        # 会让浏览器透明解压成裸 tar，pygbag 报 tarfile.ReadError）。
+        # 这里恒走 apk 分支，见 scripts\patch-bundle-zip.py 的说明。
+        $html = $html -replace [regex]::Escape("if platform.window.location.host.find('.itch.zone')>0:"), "if True:  # 统一走 apk（zip）分支：tar.gz 不再随仓库分发"
+
         [System.IO.File]::WriteAllText($indexPath, $html, (New-Object System.Text.UTF8Encoding($false)))
         $runtime = "本地自托管"
     }

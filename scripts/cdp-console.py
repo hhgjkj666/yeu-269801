@@ -30,6 +30,7 @@ def main() -> int:
     ap.add_argument("url")
     ap.add_argument("--seconds", type=float, default=25.0)
     ap.add_argument("--height", type=int, default=800)
+    ap.add_argument("--all", action="store_true", help="打印全部请求（含成功）")
     args = ap.parse_args()
 
     ws = websocket.create_connection(tab_ws(), timeout=60)
@@ -52,6 +53,7 @@ def main() -> int:
         mobile=False,
     )
     send("Page.enable")
+    send("Network.setCacheDisabled", cacheDisabled=True)
     send("Page.navigate", url=args.url)
 
     deadline = time.time() + args.seconds
@@ -77,8 +79,13 @@ def main() -> int:
             print(f"[net-fail] {p.get('errorText')}")
         elif method == "Network.responseReceived":
             r = p.get("response", {})
-            if r.get("status", 200) >= 400:
-                print(f"[http {r.get('status')}] {r.get('url', '')[-70:]}")
+            status = r.get("status", 200)
+            if status >= 400:
+                print(f"[http {status}] {r.get('url', '')[-70:]}")
+            elif args.all:
+                mime = r.get("mimeType", "")
+                enc = r.get("headers", {}).get("content-encoding", "")
+                print(f"  [{status}] {mime:28} enc={enc:6} {r.get('url', '')[-60:]}")
 
     print(f"\n失败请求 {len(failed)} 个")
     return 0
