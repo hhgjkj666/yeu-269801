@@ -14,7 +14,9 @@ db.sqlite3
 db.sqlite3-journal
 /logs/
 /test-media/
-public/static/          # collectstatic 生成，Vercel build 时自己会跑
+# collectstatic 生成，Vercel build 时自己会跑（注释必须单独一行，
+# 写在同一行会让这条规则整行变成无效模式）
+public/
 
 # 本地配置与密钥
 .env
