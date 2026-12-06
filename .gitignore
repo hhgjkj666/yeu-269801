@@ -67,3 +67,7 @@ Thumbs.db
 # 就传不上去。所以这里不再忽略 media/ —— 只忽略系统垃圾文件。
 media/**/.DS_Store
 media/**/Thumbs.db
+
+# 本地运行日志
+.server*.log
+*.log
