@@ -2,21 +2,24 @@
 # - games/ games_src/ 只是源码归档，站点运行和构建都用不到（「下载源码」指向 GitHub）
 # - docs/ scripts/ 是文档和本地脚本
 # - 各类本地缓存、虚拟环境、日志
-games/
-games_src/
-games_exe/
-docs/
-scripts/
-.venv/
-.venv-build/
-.venv-web/
-.build/
-.build-web/
-.build-exe/
-.tmp-cdp/
-.tmp-run/
-.screenshots/
-.shots/
+#
+# 注意：路径必须以 / 开头锚定到仓库根目录。否则 `games/` 会匹配任意层级的
+# 同名目录，把站点自己的 `apps/games` 应用包一起排掉（线上会 ModuleNotFoundError）。
+/games/
+/games_src/
+/games_exe/
+/docs/
+/scripts/
+/.venv/
+/.venv-build/
+/.venv-web/
+/.build/
+/.build-web/
+/.build-exe/
+/.tmp-cdp/
+/.tmp-run/
+/.screenshots/
+/.shots/
 *.log
 *.exe
 db.sqlite3
