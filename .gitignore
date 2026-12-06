@@ -73,3 +73,6 @@ media/**/Thumbs.db
 # 本地运行日志
 .server*.log
 *.log
+
+# Vercel CLI 的本地关联信息（只有项目 ID，不是密钥）
+.vercel/
